@@ -27,7 +27,7 @@ function GetAllVisits(){
     const [visits, setVisits] = useState([])
     const [search, setSearch] = useState("")
 
-    const {isLoading, error, getAllLocalVisit} = useVisit()
+    const {isLoading, error, getAllLocalVisit, syncPendingVisits} = useVisit()
 
     useEffect(()=>{
         const loadVisits = async()=>{
@@ -42,7 +42,23 @@ function GetAllVisits(){
                 console.log("Load visits failed:", err)
             }
         };
-        loadVisits();
+
+        // Show what's on the device right away, then send pending visits
+        // and reload so the badges change from "Not synced" to "Synced".
+        const syncAndReload = async()=>{
+            try{
+                const { synced } = await syncPendingVisits();
+                if(synced > 0) await loadVisits();
+            }catch(err){
+                console.log("Sync failed:", err)
+            }
+        };
+
+        loadVisits().then(syncAndReload);
+
+        // Internet came back → try again
+        window.addEventListener("online", syncAndReload);
+        return () => window.removeEventListener("online", syncAndReload);
     }, []);
 
     // Search by customer, contact person, location or territory
