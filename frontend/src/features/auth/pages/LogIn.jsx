@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link , useNavigate } from "react-router-dom";
 import {useAuth} from "../hooks/useAuth";
 import { AuthLayout, Field, TextInput, PrimaryButton, Spinner, Alert } from "../../../components/ui";
+import {roleRedirect} from '../../../utils/roleRedirect'
 
  
 function Login() {
@@ -23,12 +24,17 @@ function Login() {
             localStorage.setItem("token", response.token);
             localStorage.setItem("user", JSON.stringify(response.user));
 
+            const dashboardPath = roleRedirect(
+                response.user.role
+            );
+
+
 
             console.log("Login Successful: ", response);
 
             alert("Login Successful!");
 
-            navigate("/home")
+            navigate(dashboardPath, {replace : true});
     
         }catch(err){
             console.log("Login failed: ", err)

@@ -115,7 +115,10 @@ const loginUser = async (req, res)=>{
             user: {
                 id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.role,
+                territory: user.territory,
+                manager: user.manager
             }
         });
     }catch{
@@ -126,4 +129,17 @@ const loginUser = async (req, res)=>{
     }
 }
 
-module.exports = {registerUser, loginUser};
+const getMe = async(req, res) =>{
+    return res.status(200).json({
+        user: {
+            id: req.user._id,
+            name : req.user.name,
+            email: req.user.email,
+            role: req.user.role,
+            manager: req.user.manager,
+            territory: req.user.territory
+        }
+    });
+};
+
+module.exports = {registerUser, loginUser, getMe};
